@@ -1,0 +1,354 @@
+@prefix dbpedia: <http://dbpedia.org/ontology/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix nobel: <http://data.nobelprize.org/terms/> .
+@prefix nobel-ext: <http://data.nobelprize.org/terms-ext/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+<http://data.nobelprize.org/terms/> a owl:Ontology;
+  dcterms:description """This ontology specifies the classes and properties to describe the Nobel Prize Linked Data dataset.
+  The Nobel Prize Linked Data dataset contains the authoritative information about Nobel Prizes and Nobel Laureates since 1901.
+  Please refer to https://data.nobelprize.org/specification/ for details.
+  """@en;
+  rdfs:comment """
+  The original ontology was retrieved from http://data.nobelprize.org/terms/ in RDF/XML (Nov 2020).
+  The ontology was converted into Turtle and the following changes have been made by metaphacts:
+  <ul>
+   <li>Fix typo: nobel:Litterature -> nobel:Literature (correct in data, c.f. http://data.nobelprize.org/page/category/Literature)</li>
+   <li>Added dedicated imports (FOAF, SKOS), define http://data.nobelprize.org/terms-ext/ as dedicated element namespace</li>
+   <li>Added SHACL shapes and minor extensions (using http://data.nobelprize.org/terms-ext/ as element namespace)</li>
+  </ul>
+  In June 2021, an updated version of the original ontology was retrieved from http://data.nobelprize.org/terms.rdf and the following changes have been ported by metaphacts to this SHACL version:
+  <li>New Datatype Properties:</li>
+  <ul>
+    <li>nobel:sortOrder</li>
+    <li>nobel:awardFile</li>
+  </ul>
+  <li>Removed Datatype Properties:</li>
+  <ul>
+    <li>nobel:field</li>
+    <li>nobel:contribution</li>
+  </ul>
+  <li>Removed Object Properties:</li>
+  <ul>
+    <li>nobel:awardFile</li>
+    <li>nobel:prizeFile</li>
+    <li>nobel:fileType</li>
+  </ul>
+  <li>Removed Classes:</li>
+  <ul>
+    <li>nobel:AwardFile</li>
+    <li>nobel:PrizeFile</li>
+    <li>nobel:FileType</li>
+  </ul>
+  <li>Changed Object Properties:</li>
+  <ul>
+    <li>nobel:motivation - nobel:NobelPrize added as domain </li>
+    <li>nobel:motivation - description changed</li>
+  </ul>
+  In addition, the following changes have been made to address inconsistencies in the original ontology, this SHACL variant or to align with changes in the original instance data (https://data.nobelprize.org/sparql as of June 2022):
+  <ul>
+    <li>previously wrong in this SHACL version: property shape for http://dbpedia.org/onyology/dateOfBirth was renamed to http://dbpedia.org/property/dateOfBirth</li>
+    <li>previously wrong in this SHACL version: property shape for http://dbpedia.org/onyology/dateOfDeath was renamed to http://dbpedia.org/property/dateOfDeath</li>
+    <li>previously wrong in this SHACL version: replace sh:and for birth- and deathplace with sh:qualifiedValueShape</li>
+    <li>previously missing in this SHACL version: http://dbpedia.org/ontology/ as dedicated import</li>
+    <li>typo in original ontology: xsd:Integer renamed to xsd:integer (lower case) </li>
+    <li>typo in original ontology: nobel:Physiology_or_Medicin renamed to nobel:Physiology_or_Medicine (missing e)</li>
+    <li>data changed: useage of language strings (rdf:langString) for nobel:motivation</li>
+  </ul>
+
+  The license is CC-BY 4.0 according to https://data.nobelprize.org/specification/ (June 2021).
+  """@en;
+  dcterms:title "Linked Nobelprize Ontology"@en;
+  rdfs:seeAlso <http://www.nobelprize.org/>;
+  owl:versionInfo "version 0.1" ;
+  dcterms:creator "nobelprize.org";
+  dcterms:contributor "Johannes Trame <jt@metaphacts.com>", "Jeen Broekstra <jb@metaphacts.com>";
+  dcterms:created "2013-02-12T23:00:00.000Z"^^xsd:dateTime;
+  owl:imports <http://www.w3.org/2004/02/skos/core>, <http://xmlns.com/foaf/0.1/>, <http://dbpedia.org/ontology/>;
+  <http://www.linkedmodel.org/1.2/schema/vaem#namespace> <http://data.nobelprize.org/terms-ext/>.
+
+nobel:Category a owl:Class;
+  rdfs:comment "The Nobel Prize is given in six different categories.";
+  rdfs:label "Nobel Prize category";
+  rdfs:subClassOf skos:Concept;
+  owl:oneOf (nobel:Chemistry nobel:Physics nobel:Literature nobel:Peace nobel:Economic_Sciences
+      nobel:Physiology_or_Medicine) .
+
+nobel:Chemistry a owl:Thing;
+  rdfs:label "Chemistry" .
+
+nobel:Economic_Sciences a owl:Thing;
+  rdfs:label "Economic sciences" .
+
+nobel:Laureate a owl:Class;
+  rdfs:comment "A laureate is a person or organization who recieves one or several Nobel Prizes.";
+  rdfs:label "Laureate";
+  rdfs:subClassOf foaf:Agent .
+
+nobel:LaureateAward a owl:Class;
+  rdfs:comment "The Nobel Prize is often divided to several laureates. LaureateAward captures the details of the award given to each laureate, such as share of the Nobel Prize, motivation etc.";
+  rdfs:label "Laureate Award";
+  rdfs:subClassOf dbpedia:Award .
+
+nobel:Literature a owl:Thing;
+  rdfs:label "Literature" .
+
+nobel:NobelPrize a owl:Class;
+  rdfs:comment "The Nobel Prize is a set of annual international awards bestowed in a number of categories by Scandinavian committees in recognition of cultural and scientific advances. The will of the Swedish chemist Alfred Nobel, the inventor of dynamite, established the prizes in 1895. The prizes in Physics, Chemistry, Physiology or Medicine, Literature, and Peace were first awarded in 1901. The Peace Prize is awarded in Oslo, Norway, while the other prizes are awarded in Stockholm, Sweden.";
+  rdfs:label "Nobel Prize";
+  rdfs:seeAlso <http://dbpedia.org/resource/Nobel_Prize>;
+  rdfs:subClassOf dbpedia:Award .
+
+nobel:Peace a owl:Thing;
+  rdfs:label "Peace" .
+
+nobel:Physics a owl:Thing;
+  rdfs:label "Physics" .
+
+nobel:Physiology_or_Medicine a owl:Thing;
+  rdfs:label "Physiology or Medicine" .
+
+nobel:category a owl:ObjectProperty;
+  rdfs:comment "The category this Nobel Prize belongs to.";
+  rdfs:domain nobel:NobelPrize;
+  rdfs:label "category";
+  rdfs:range nobel:Category .
+
+nobel:laureate a owl:ObjectProperty;
+  rdfs:comment "Which laureates that recieve an award.";
+  rdfs:domain nobel:LaureateAward;
+  rdfs:label "laureate";
+  rdfs:range nobel:Laureate .
+
+nobel:laureateAward a owl:ObjectProperty;
+  rdfs:comment "Connects each laureate with the part of the Nobel Prize, that is the LaureateAward, he or she recieved.";
+  rdfs:domain nobel:Laureate;
+  rdfs:label "laureateAward";
+  rdfs:range nobel:LaureateAward;
+  rdfs:subPropertyOf dbpedia:Award .
+
+nobel:motivation a owl:DatatypeProperty;
+  rdfs:comment "The motivation for why the laureate or was given the Nobel Prize or the motivation for the whole prize.";
+  rdfs:domain nobel:LaureateAward;
+  rdfs:domain nobel:NobelPrize;
+  rdfs:label "motivation";
+  rdfs:range rdf:PlainLiteral .
+
+nobel:nobelPrize a owl:ObjectProperty;
+  rdfs:comment "Points to the Nobel Prize recieved by a Laureate.";
+  rdfs:domain nobel:Laureate;
+  rdfs:label "nobelPrize";
+  rdfs:range nobel:NobelPrize;
+  rdfs:subPropertyOf dbpedia:Award .
+
+nobel:share a owl:DatatypeProperty;
+  rdfs:comment "The share of a Nobel Prize given to a Laureate, may be 1, 2, 3 or 4 corresponding to the whole prize, half the prize, third of the priza and a quarter of the prize.";
+  rdfs:domain dbpedia:LaureateAward;
+  rdfs:label "share";
+  rdfs:range xsd:integer .
+
+nobel:university a owl:ObjectProperty;
+  rdfs:comment "Points to the universities the Laureate was affiliated with during the period he did his contribution that laid the ground for the award.";
+  rdfs:domain nobel:LaureateAward;
+  rdfs:label "university";
+  rdfs:range dbpedia:University .
+
+nobel:year a owl:DatatypeProperty;
+  rdfs:comment "The year a given Nobel Prize was given.";
+  rdfs:domain dbpedia:Award;
+  rdfs:label "year";
+  rdfs:range xsd:integer .
+
+nobel:sortOrder a owl:DatatypeProperty;
+  rdfs:comment "The sort order of laureates.";
+  rdfs:domain nobel:LaureateAward;
+  rdfs:label "sort order";
+  rdfs:range xsd:integer .
+
+<http://www.nobelprize.org/> rdfs:label "Nobelprize.org" .
+
+
+### SHAPES ###
+
+### node shapes with explicit IRIs for the node shapes as well as the property shapes ###
+
+#####
+# Shapes for class
+# dbpedia:Award
+####
+nobel-ext:DBpediaLaureateAwardShape a sh:NodeShape ;
+    sh:targetClass dbpedia:Award .
+
+#####
+# Shapes for class
+# nobel:LaureateAward 
+####
+nobel-ext:LaureateAwardShape a sh:NodeShape ;
+    sh:targetClass nobel:LaureateAward ;
+    sh:property   nobel-ext:LaureateAwardShape-motivation,
+                  nobel-ext:LaureateAwardShape-share,
+                  nobel-ext:LaureateAwardShape-year,
+                  nobel-ext:LaureateAwardShape-category,
+                  nobel-ext:LaureateAwardShape-isPartOf,
+                  nobel-ext:LaureateAwardShape-laureate,
+                  nobel-ext:LaureateAwardShape-university,
+                  nobel-ext:LaureateAwardShape-sortOrder.
+
+nobel-ext:LaureateAwardShape-motivation a sh:PropertyShape;
+    sh:path nobel:motivation;
+    sh:uniqueLang true ; # currently not supported in the visualization and editing UI
+    sh:datatype rdf:langString.
+
+nobel-ext:LaureateAwardShape-share a sh:PropertyShape;
+    sh:path nobel:share;
+    sh:datatype xsd:integer;
+    sh:minCount 1;
+    sh:maxCount 1.
+
+nobel-ext:LaureateAwardShape-year a sh:PropertyShape;
+    sh:path nobel:year;
+    sh:datatype xsd:integer; 
+    sh:minCount 1;
+    sh:maxCount 1.
+
+nobel-ext:LaureateAwardShape-category a sh:PropertyShape;
+    sh:path nobel:category;
+    sh:class nobel:Category;
+    sh:minCount 1;
+    sh:maxCount 1.
+
+nobel-ext:LaureateAwardShape-isPartOf a sh:PropertyShape;
+    sh:path <http://purl.org/dc/terms/isPartOf>;
+    sh:class nobel:NobelPrize;
+    sh:minCount 1;
+    sh:maxCount 1.
+
+nobel-ext:LaureateAwardShape-laureate a sh:PropertyShape;
+    sh:path nobel:laureate;
+    sh:class nobel:Laureate;
+    sh:minCount 1;
+    sh:maxCount 1.
+
+nobel-ext:LaureateAwardShape-sortOrder a sh:PropertyShape;
+    sh:path nobel:sortOrder;
+    sh:datatype xsd:integer; 
+    sh:minCount 1;
+    sh:maxCount 1.
+
+# a laureate can be affiliate to 0,n universities during the period he did his contribution 
+# that laid the ground for the award, but the university should be an external, DBPedia instance.
+nobel-ext:LaureateAwardShape-university a sh:PropertyShape;
+    sh:path nobel:university;
+    sh:class dbpedia:University. 
+
+#####
+# Shapes for class
+# nobel:NobelPrize
+####
+nobel-ext:NobelPrizeShape a sh:NodeShape;
+    sh:targetClass nobel:NobelPrize ;
+    sh:property nobel-ext:NobelPrizeShape-category.
+   
+nobel-ext:NobelPrizeShape-category a sh:PropertyShape; 
+      sh:message "every prize should have exactly one category";
+      sh:path nobel:category ;
+      sh:class nobel:Category ;
+      sh:minCount 1;
+      sh:maxCount 1.
+
+#####
+# Shapes for class
+# nobel:Laureate
+####
+nobel-ext:LaureateShape a sh:NodeShape;
+    sh:targetClass nobel:Laureate ;
+    sh:property   nobel-ext:LaureateShape-nobelPrize,
+                  nobel-ext:LaureateShape-name  .
+
+nobel-ext:LaureateShape-nobelPrize a sh:PropertyShape; 
+      sh:message "every laureate should have at least one prize"; #this is to test that the SHACL engine privilege the custom sh:message instead of auto-generated
+      sh:path nobel:nobelPrize ;
+      sh:class nobel:NobelPrize ;
+      sh:minCount 1 .
+
+nobel-ext:LaureateShape-name  a sh:PropertyShape; 
+      sh:path foaf:name;
+      sh:datatype xsd:string ;
+      sh:minCount 1 ;
+      sh:maxCount 1 .
+
+#####
+# Shapes for class
+# foaf:Person
+####
+nobel-ext:PersonShape a sh:NodeShape;
+    sh:targetClass foaf:Person;
+    sh:property   nobel-ext:PersonShape-affiliation,
+                  nobel-ext:PersonShape-birthPlace-Country,
+                  nobel-ext:PersonShape-birthPlace-City,
+                  nobel-ext:PersonShape-deathPlace-Country,
+                  nobel-ext:PersonShape-deathPlace-City,
+                  nobel-ext:PersonShape-dateOfBirth,
+                  nobel-ext:PersonShape-dateOfDeath,
+                  nobel-ext:PersonShape-familyName,
+                  nobel-ext:PersonShape-givenName.
+
+# laurate can be affiliate 0,n universities
+nobel-ext:PersonShape-affiliation  a sh:PropertyShape; 
+      sh:path dbpedia:affiliation ;
+      sh:class dbpedia:University .
+
+
+# sh:qualifiedValueShape can currently not be visualized or edited
+nobel-ext:PersonShape-birthPlace-Country  a sh:PropertyShape; 
+    sh:path dbpedia:birthPlace ;
+		sh:qualifiedValueShape [ sh:class dbpedia:Country ] ;
+		sh:qualifiedMinCount 1 ;
+		sh:qualifiedMaxCount 1 
+      .
+
+nobel-ext:PersonShape-birthPlace-City  a sh:PropertyShape; 
+    sh:path dbpedia:birthPlace ;
+		sh:qualifiedValueShape [ sh:class dbpedia:City ] ;
+		sh:qualifiedMinCount 1 ;
+		sh:qualifiedMaxCount 1 .
+
+
+nobel-ext:PersonShape-deathPlace-Country  a sh:PropertyShape; 
+    sh:path dbpedia:deathPlace ;
+		sh:qualifiedValueShape [ sh:class dbpedia:Country ] ;
+		sh:qualifiedMaxCount 1 
+      .
+
+nobel-ext:PersonShape-deathPlace-City  a sh:PropertyShape; 
+      	sh:path dbpedia:deathPlace ;
+		sh:qualifiedValueShape [ sh:class dbpedia:City ] ;
+		sh:qualifiedMaxCount 1 .
+
+nobel-ext:PersonShape-dateOfBirth  a sh:PropertyShape; 
+      sh:path <http://dbpedia.org/property/dateOfBirth> ;
+      sh:datatype xsd:date ;
+      sh:minCount 1 ;
+      sh:maxCount 1 .
+
+nobel-ext:PersonShape-dateOfDeath  a sh:PropertyShape; 
+      sh:path <http://dbpedia.org/property/dateOfDeath> ;
+      sh:datatype xsd:date ;
+      sh:maxCount 1 .
+
+nobel-ext:PersonShape-familyName  a sh:PropertyShape; 
+      sh:path foaf:familyName ;
+      sh:datatype xsd:string ;
+      sh:minCount 1 ;
+      sh:maxCount 1 .
+
+nobel-ext:PersonShape-givenName  a sh:PropertyShape; 
+      sh:path foaf:givenName ;
+      sh:datatype xsd:string ;
+      sh:minCount 1 ;
+      sh:maxCount 1 .

@@ -1,0 +1,36 @@
+services:
+  # Metaphactory Platform
+  metaphactory:
+    image: metaphacts/metaphactory:5.3.0
+    container_name: demo-metaphactory
+    ports:
+      - "8080:8080" # Changed from 10214 to 8080
+    environment:
+      - METAPHACTORY_OPTS=-Xmx2g
+    volumes:
+      # Config directory for Metaphactory configuration files
+      - ./metaphactory-config:/config
+      # Data directory for persistent application data
+      - ./metaphactory-data:/data
+      # Logs directory for application logs
+      - metaphactory-logs:/logs
+      # Additional libraries directory (optional - create if needed)
+      - ./lib:/var/lib/jetty/webapps/ROOT/WEB-INF/lib
+    networks:
+      - metaphactory-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  # Named volume for logs persistence
+  metaphactory-logs:
+    driver: local
+
+networks:
+  # Isolated network for Metaphactory
+  metaphactory-network:
+    driver: bridge
